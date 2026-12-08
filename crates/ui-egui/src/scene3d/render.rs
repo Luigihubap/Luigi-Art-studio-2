@@ -121,7 +121,7 @@ impl OfflineRenderer {
         let frame = Rect::from_min_size(Pos2::ZERO, vec2(self.width as f32 / scale, REFERENCE_HEIGHT));
         let mut raw = egui::RawInput::default();
         raw.screen_rect = Some(frame);
-        let output = self.ctx.run_ui(raw, |ui| {
+        let mut output = self.ctx.run_ui(raw, |ui| {
             let painter = ui.painter().with_clip_rect(frame);
             match &eye {
                 Some(camera) => draw_through_camera(&painter, frame, shown, camera, &textures),
@@ -135,6 +135,8 @@ impl OfflineRenderer {
                 }
             }
         });
+        // Nothing uploads textures here (the pixels are filled on the CPU), so the changes are dropped on purpose.
+        output.textures_delta.clear();
         let primitives = self.ctx.tessellate(output.shapes, scale);
         let mut lookup: HashMap<egui::TextureId, &TextureImage> = HashMap::new();
         for asset in &shown.textures {

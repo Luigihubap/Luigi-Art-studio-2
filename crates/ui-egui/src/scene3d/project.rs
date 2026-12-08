@@ -1025,7 +1025,8 @@ mod tests {
         ctx.data_mut(|data| data.insert_temp(pending_id(), Pending::New));
         assert_eq!(ctx.data(|data| data.get_temp::<Pending>(pending_id())), Some(Pending::New));
         assert!(!exit_cleared(&ctx));
-        ctx.data_mut(|data| data.insert_temp(exit_cleared_id(), with_scene(&ctx, |scene| scene.content_revision)));
+        let revision = with_scene(&ctx, |scene| scene.content_revision);
+        ctx.data_mut(|data| data.insert_temp(exit_cleared_id(), revision));
         assert!(exit_cleared(&ctx));
         super::super::edit(&ctx, |scene| {
             scene.add(Primitive::Cone);
