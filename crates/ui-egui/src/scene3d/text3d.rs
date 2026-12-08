@@ -253,6 +253,9 @@ fn lay_out(engine: &mut labsgraphics_text::TextEngine, props: &TextProps, text: 
 
 /// Lays `props` out and cuts it into triangles. None while the font engine is not ready.
 fn build(props: &TextProps) -> Option<Mesh> {
+    // A test waits for the installed-fonts scan (as the Type tool's tests do), so the text is built on the first try.
+    #[cfg(test)]
+    let _ = labsgraphics_text::shared();
     let engine = labsgraphics_text::try_shared()?;
     let mut engine = engine.lock().unwrap_or_else(PoisonError::into_inner);
     let mut state = (false, false);
