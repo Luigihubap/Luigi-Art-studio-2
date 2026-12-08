@@ -939,8 +939,12 @@ fn texture_library(app: &mut LabsGraphicsApp, ui: &mut egui::Ui, view: &crate::s
             ui.horizontal(|ui| {
                 let (thumb, _) = ui.allocate_exact_size(egui::vec2(28.0, 28.0), egui::Sense::hover());
                 match textures.get(&texture.id) {
-                    Some(id) => ui.painter().image(*id, thumb, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), egui::Color32::WHITE),
-                    None => ui.painter().rect_filled(thumb, 2.0, egui::Color32::from_gray(60)),
+                    Some(id) => {
+                            ui.painter().image(*id, thumb, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), egui::Color32::WHITE);
+                        }
+                    None => {
+                            ui.painter().rect_filled(thumb, 2.0, egui::Color32::from_gray(60));
+                        }
                 }
                 if ui.selectable_label(view.selected_texture == Some(texture.id), texture.label()).on_hover_text(format!("{} × {} px", texture.image.width, texture.image.height)).clicked() {
                     actions.push(Action::SelectTexture(Some(texture.id)));
