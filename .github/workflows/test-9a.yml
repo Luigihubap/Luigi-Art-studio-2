@@ -18,12 +18,12 @@ jobs:
         shell: pwsh
         env:
           LMOTION_SPIKE_OUT: ${{ github.workspace }}\spike_out
-        run: cargo test -p labsgraphics-ui-egui scene3d::render -- --nocapture
+        run: cargo test -p labsgraphics-ui-egui --lib scene3d::render -- --nocapture
 
       - name: Timing at 1080p and 4K (does not fail the run)
         shell: pwsh
         continue-on-error: true
-        run: cargo test -p labsgraphics-ui-egui scene3d::render -- --ignored --nocapture
+        run: cargo test -p labsgraphics-ui-egui --lib scene3d::render -- --ignored --nocapture
 
       - name: Save the proof images
         if: always()
