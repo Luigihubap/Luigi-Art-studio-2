@@ -433,7 +433,7 @@ fn inset_holds(original: &[Vec<P2>], inset: &[Vec<P2>]) -> bool {
             }
         }
         let (was, is) = (signed_area(before), signed_area(after));
-        let kept = if was > 0.0 { is > 0.0 && is < was } else { is < 0.0 && is > was };
+        let kept = if was > 0.0 { is > 0.0 && is < was } else { is < 0.0 && is < was };
         if !kept {
             return false;
         }

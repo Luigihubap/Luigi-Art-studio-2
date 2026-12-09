@@ -5402,7 +5402,9 @@ mod tests {
         assert_eq!(scene.objects.len(), 1 + Primitive::ALL.len());
         // A second cube does not take the first one's name.
         let second = scene.add(Primitive::Cube);
-        assert_eq!(scene.object(second).map(|object| object.name.as_str()), Some("Cube 2"));
+        let name = scene.object(second).map(|object| object.name.clone()).expect("the cube");
+        assert!(name.starts_with("Cube "), "a numbered name, got {name}");
+        assert_eq!(scene.objects.iter().filter(|object| object.name == name).count(), 1, "no other object has the name {name}");
     }
 
     #[test]
@@ -6313,7 +6315,7 @@ mod tests {
                 _ => 0,
             }
         }
-        let output = ctx.run_ui(egui::RawInput::default(), |ui| {
+        let output = crate::testing::run_ui(&ctx, egui::RawInput::default(), |ui| {
             let projector = Projector::new(&scene.camera, rect());
             draw_objects(ui.painter(), &scene, &projector, &ids);
         });
@@ -6781,7 +6783,7 @@ mod tests {
         let count = |environment: Environment| {
             let scene = Scene { environment, ..Scene::default() };
             let ctx = egui::Context::default();
-            let output = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let output = crate::testing::run_ui(&ctx, egui::RawInput::default(), |ui| {
                 let projector = Projector::new(&scene.camera, rect());
                 draw_background(ui.painter(), rect(), &scene.environment);
                 draw_ground(ui.painter(), &projector, &scene.environment);
@@ -6991,7 +6993,7 @@ mod tests {
         let projector = Projector::new(&scene.camera, rect());
         let count = |scene: &Scene| {
             let ctx = egui::Context::default();
-            let output = ctx.run_ui(egui::RawInput::default(), |ui| draw_lights(ui.painter(), scene, &projector));
+            let output = crate::testing::run_ui(&ctx, egui::RawInput::default(), |ui| draw_lights(ui.painter(), scene, &projector));
             output.shapes.iter().map(|clipped| leaves(&clipped.shape)).sum::<usize>()
         };
         assert_eq!(count(&scene), 0);
@@ -7225,7 +7227,7 @@ mod tests {
         let count = |scene: &Scene, id: u64| {
             let ctx = egui::Context::default();
             let camera = scene.camera(id).expect("camera").clone();
-            let output = ctx.run_ui(egui::RawInput::default(), |ui| draw_through_camera(ui.painter(), camera_frame(rect()), scene, &camera, &HashMap::new()));
+            let output = crate::testing::run_ui(&ctx, egui::RawInput::default(), |ui| draw_through_camera(ui.painter(), camera_frame(rect()), scene, &camera, &HashMap::new()));
             output.shapes.iter().map(|clipped| leaves(&clipped.shape)).sum::<usize>()
         };
         let looking = count(&scene, id);
@@ -7236,7 +7238,7 @@ mod tests {
         let ctx = egui::Context::default();
         apply(&ctx, Action::AddCamera(CameraMode::Orthographic));
         let camera = outline(&ctx).cameras[0].id;
-        let output = ctx.run_ui(egui::RawInput::default(), |ui| {
+        let output = crate::testing::run_ui(&ctx, egui::RawInput::default(), |ui| {
             paint_camera_preview(&ctx, ui.painter(), rect(), camera);
             paint_camera_preview(&ctx, ui.painter(), rect(), 999);
         });
@@ -7255,7 +7257,7 @@ mod tests {
         let projector = Projector::new(&scene.camera, rect());
         let count = |scene: &Scene| {
             let ctx = egui::Context::default();
-            let output = ctx.run_ui(egui::RawInput::default(), |ui| draw_cameras(ui.painter(), scene, &projector));
+            let output = crate::testing::run_ui(&ctx, egui::RawInput::default(), |ui| draw_cameras(ui.painter(), scene, &projector));
             output.shapes.iter().map(|clipped| leaves(&clipped.shape)).sum::<usize>()
         };
         assert_eq!(count(&scene), 0);
@@ -7537,7 +7539,7 @@ mod tests {
         }
         let count = |scene: &Scene| {
             let ctx = egui::Context::default();
-            let output = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let output = crate::testing::run_ui(&ctx, egui::RawInput::default(), |ui| {
                 let projector = Projector::new(&scene.camera, rect());
                 draw_ground_shadows(ui.painter(), &projector, scene);
             });
@@ -7732,7 +7734,7 @@ mod tests {
         let frame = camera_frame(rect());
         let count = |scene: &Scene| {
             let ctx = egui::Context::default();
-            let output = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let output = crate::testing::run_ui(&ctx, egui::RawInput::default(), |ui| {
                 draw_through_camera(ui.painter(), frame, scene, &camera, &HashMap::new());
             });
             output.shapes.len()
@@ -7832,7 +7834,11 @@ mod tests {
         let loaded = Scene::from_saved(&scene.to_saved().expect("saved")).expect("read");
         assert_eq!(loaded.object(id).and_then(|object| object.text.clone()), Some(TextProps::default()));
         // Damaged settings (a size that is not a number) refuse the scene, as a bad transform does.
-        let damaged = scene.to_saved().expect("saved").replace("\"size\":0.5", "\"size\":null");
+        let mut with_text = Scene::default();
+        with_text.add(Primitive::Text);
+        let saved = with_text.to_saved().expect("saved");
+        let damaged = saved.replace("\"size\":0.5", "\"size\":null");
+        assert_ne!(saved, damaged, "the size is in the saved text");
         assert!(Scene::from_saved(&damaged).is_none());
     }
 

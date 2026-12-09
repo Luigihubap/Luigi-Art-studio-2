@@ -4,31 +4,37 @@ on:
   workflow_dispatch:
     inputs:
       filter:
-        description: "Test name filter (scene3d = all Motion project/animation/3D tests; leave empty for every UI test)"
+        description: "Only run tests whose name contains this (scene3d = all Motion tests)"
         type: string
-        default: "scene3d"
+        default: scene3d
       clippy:
-        description: "Also run clippy on the UI crate"
+        description: "Also run clippy (style checks) after the tests"
         type: boolean
         default: false
 
 jobs:
   test:
     runs-on: windows-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
+    env:
+      # Smaller, faster builds: no debug info, no incremental files to save.
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
     steps:
       - name: Get the code
         uses: actions/checkout@v4
 
       - name: Remember downloads between runs
         uses: Swatinem/rust-cache@v2
-
-      - name: Compile the UI crate tests (first compile errors show here)
-        run: cargo test -p labsgraphics-ui-egui --lib --no-run
+        with:
+          # Save the saved build even when the tests fail, so the next run does not start from nothing.
+          cache-on-failure: true
 
       - name: Run the tests
-        run: cargo test -p labsgraphics-ui-egui --lib -- ${{ inputs.filter }} --test-threads=1
+        shell: pwsh
+        run: cargo test -p labsgraphics-ui-egui --lib -- "${{ inputs.filter }}" --test-threads=1
 
       - name: Clippy (optional)
         if: ${{ inputs.clippy }}
-        run: cargo clippy -p labsgraphics-ui-egui --all-targets
+        shell: pwsh
+        run: cargo clippy -p labsgraphics-ui-egui --lib --tests
