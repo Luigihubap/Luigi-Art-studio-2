@@ -590,6 +590,10 @@ fn assemble(lines: &[Line], props: &TextProps, steps: usize) -> (Mesh, bool) {
     if bevel.is_none() && extruded(props) {
         extrude(&mut mesh, props.depth);
     }
+    if bevel.is_some() {
+        // The bevelled letters are closed solids too (front, bevel, sides and back, all facing outwards).
+        mesh.double_sided = false;
+    }
     (mesh, complete)
 }
 
