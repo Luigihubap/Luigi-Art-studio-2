@@ -34,6 +34,7 @@ pub fn document_area(app: &mut LabsGraphicsApp, ui: &mut egui::Ui) {
         app.drop_canvas_rect = None;
         app.ui.task_bar_shown = None;
         crate::scene3d::show(ui);
+        crate::panels::motion_2d::switch_from_3d(ui);
     } else if crate::jobs_ui::batch_preview(app, ui) {
         // The preview replaces the tabs: a floating window dropped meanwhile docks nowhere (#16415).
         app.dock_drop_rect = None;

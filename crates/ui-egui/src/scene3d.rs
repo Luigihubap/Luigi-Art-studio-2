@@ -52,6 +52,7 @@ use std::sync::Arc;
 mod anim;
 pub(crate) mod project;
 mod render;
+mod schedule;
 mod text3d;
 
 pub(crate) use anim::{Animation, DURATION_MAX, DURATION_MIN, Interp, KeyRef, Target, light_supports};
