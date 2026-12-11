@@ -9,7 +9,7 @@ jobs:
     timeout-minutes: 180
     steps:
       - name: Get the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Remember downloads between runs
         uses: Swatinem/rust-cache@v2
@@ -27,7 +27,7 @@ jobs:
 
       - name: Save the proof images
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Motion-9A-proof-images
           path: spike_out/*.png
